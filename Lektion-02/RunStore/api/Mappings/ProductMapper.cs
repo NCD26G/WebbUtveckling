@@ -20,4 +20,7 @@ public partial class ProductMapper
     [MapperIgnoreTarget(nameof(Product.Id))]
     [MapperIgnoreTarget(nameof(Product.Supplier))]
     public partial Product ToAdd(AddProductDto source);
+
+    [MapperIgnoreTarget(nameof(Product.Supplier))]
+    public partial void ToUpdate(UpdateProductDto source, Product target);
 }
