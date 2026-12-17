@@ -1,3 +1,4 @@
+using api.DTOs.Customers;
 using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
@@ -14,12 +15,14 @@ public class CustomersController(IGenericRepository<Customer> repo) : Controller
     {
         var spec = new CustomerSpecification();
         var customers = await repo.ListAsync(spec);
-        return Ok(customers.Select(c => new
+        return Ok(customers.Select(c => new ListCustomersDto
         {
-            c.FirstName,
-            c.LastName,
-            c.Email,
-            Phone = c.Phone ?? "Saknas"
+            Id = c.Id,
+            FirstName = c.FirstName,
+            LastName = c.LastName,
+            Email = c.Email,
+            Phone = c.Phone ?? "Saknas",
+            Address = $"{c.Addresses.First().AddressLine} {c.Addresses.First().PostalCode.Code} {c.Addresses.First().PostalCode.City.Name}"
         }));
     }
 
@@ -33,12 +36,16 @@ public class CustomersController(IGenericRepository<Customer> repo) : Controller
             return NotFound();
         }
 
-        var toReturn = new
+        var toReturn = new DetailCustomerDto
         {
-            customer.FirstName,
-            customer.LastName,
-            customer.Email,
-            Phone = customer.Phone ?? "Saknas"
+            Id = customer.Id,
+            FirstName = customer.FirstName,
+            LastName = customer.LastName,
+            Email = customer.Email,
+            Phone = customer.Phone ?? "Saknas",
+            AddressLine = customer.Addresses.First().AddressLine,
+            PostalCode = customer.Addresses.First().PostalCode.Code,
+            City = customer.Addresses.First().PostalCode.City.Name
         };
         return Ok(toReturn);
     }

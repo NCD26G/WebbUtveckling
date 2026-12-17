@@ -1,3 +1,4 @@
+using api.Mappings;
 using Core.Interfaces;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
@@ -11,6 +12,8 @@ builder.Services.AddDbContext<RunStoreDbContext>(options =>
 });
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+// Add mapper classes...
+builder.Services.AddScoped<ProductMapper>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
