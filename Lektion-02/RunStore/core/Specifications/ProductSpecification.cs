@@ -4,6 +4,11 @@ namespace Core.Specifications;
 
 public class ProductSpecification : BaseSpecification<Product>
 {
+    public ProductSpecification(int id) : base(c => c.Id == id)
+    {
+        AddInclude(c => c.Supplier!);
+    }
+
     public ProductSpecification(string? sort)
     {
         switch (sort)

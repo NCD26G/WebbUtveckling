@@ -1,14 +1,17 @@
+using api.DTOs.Products;
 using api.Mappings;
+using core.Specifications;
 using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ProductsController(IGenericRepository<Product> repo, ProductMapper mapper) : ControllerBase
+    public class ProductsController(IGenericRepository<Product> repo, IGenericRepository<Supplier> supplierRepo, ProductMapper mapper) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult> ListAllProducts()
@@ -18,10 +21,36 @@ namespace api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult> ListAllProducts(int id)
+        public async Task<ActionResult> FindProduct(int id)
         {
-            // var products = await repo.ListAllAsync();
-            return Ok(new { id = id, message = $"Du skickade in värdet {id}" });
+            var spec = new ProductSpecification(id);
+            var product = await repo.FindByIdAsync(spec);
+
+            if (product is not null)
+                return Ok(mapper.ToDetails(product));
+
+            return NotFound();
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddProduct(AddProductDto productDto)
+        {
+            var supplier = await supplierRepo.FindByIdAsync(
+                new SupplierSpecification(productDto.SupplierId));
+
+            if (supplier is null) return NotFound("Leverantören kunde inte hittas");
+
+            var product = mapper.ToAdd(productDto);
+            product.Supplier = supplier;
+
+            repo.Add(product);
+
+            if (await repo.SaveAllAsync())
+            {
+                return Ok();
+            }
+
+            return StatusCode(500);
         }
     }
 }
