@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Core.Entities;
 
 namespace Core.Interfaces;
@@ -8,7 +9,9 @@ public interface IGenericRepository<T> where T : BaseEntity
     void Delete(T entity);
     Task<IReadOnlyList<T>> ListAllAsync();
     Task<IReadOnlyList<T>> ListAsync(ISpecification<T> spec);
+    Task<T?> FindByIdAsync(ISpecification<T> spec);
     Task<T?> FindByIdAsync(int id);
+
     void Update(T entity);
     Task<bool> SaveAllAsync();
 }

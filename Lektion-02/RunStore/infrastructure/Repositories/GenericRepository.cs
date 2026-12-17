@@ -22,6 +22,11 @@ public class GenericRepository<T>(RunStoreDbContext context) : IGenericRepositor
         return await context.Set<T>().FindAsync(id);
     }
 
+    public async Task<T?> FindByIdAsync(ISpecification<T> specification)
+    {
+        return await GenerateQuery(specification).FirstOrDefaultAsync();
+    }
+
     public async Task<IReadOnlyList<T>> ListAllAsync()
     {
         return await context.Set<T>().ToListAsync();

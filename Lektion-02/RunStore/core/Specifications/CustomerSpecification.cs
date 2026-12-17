@@ -8,4 +8,9 @@ public class CustomerSpecification : BaseSpecification<Customer>
     {
         AddInclude("Addresses.PostalCode.City");
     }
+
+    public CustomerSpecification(int id) : base(c => c.Id == id)
+    {
+        AddInclude("Addresses.PostalCode.City");
+    }
 }
